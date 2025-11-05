@@ -35,6 +35,9 @@ const Report = () => {
       if (error) throw error;
       return data;
     },
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    staleTime: 0,
   });
 
   const { data: students, isLoading } = useQuery({

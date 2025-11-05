@@ -56,6 +56,8 @@ const Students = () => {
       if (error) throw error;
       return data;
     },
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
 
   const createMutation = useMutation({
@@ -73,6 +75,8 @@ const Students = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["student-report"] });
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
       toast.success("Student created successfully");
       resetForm();
     },
@@ -92,6 +96,8 @@ const Students = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["student-report"] });
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
       toast.success("Student updated successfully");
       resetForm();
     },
