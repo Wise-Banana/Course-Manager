@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
+import Departments from "./pages/Departments";
+import Faculty from "./pages/Faculty";
+import Courses from "./pages/Courses";
 import Report from "./pages/Report";
 import NotFound from "./pages/NotFound";
 import Navigation from "./components/Navigation";
@@ -22,6 +25,9 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/students" element={<Students />} />
+            <Route path="/departments" element={<Departments />} />
+            <Route path="/faculty" element={<Faculty />} />
+            <Route path="/courses" element={<Courses />} />
             <Route path="/report" element={<Report />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

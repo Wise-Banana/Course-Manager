@@ -1,14 +1,17 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { GraduationCap, Users, BarChart3 } from "lucide-react";
+import { GraduationCap, Users, BarChart3, Building2, UserCog, BookOpen } from "lucide-react";
 
 const Navigation = () => {
   const location = useLocation();
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: GraduationCap },
-    { path: "/students", label: "Student Manager", icon: Users },
-    { path: "/report", label: "Student Report", icon: BarChart3 },
+    { path: "/students", label: "Students", icon: Users },
+    { path: "/departments", label: "Departments", icon: Building2 },
+    { path: "/faculty", label: "Faculty", icon: UserCog },
+    { path: "/courses", label: "Courses", icon: BookOpen },
+    { path: "/report", label: "Report", icon: BarChart3 },
   ];
 
   return (
