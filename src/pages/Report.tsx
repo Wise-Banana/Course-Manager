@@ -15,14 +15,14 @@ const Report = () => {
     maxAge: "",
     minGPA: "",
     maxGPA: "",
-    majorDeptId: "",
+    majorDeptId: "all",
   });
   const [appliedFilters, setAppliedFilters] = useState({
     minAge: "",
     maxAge: "",
     minGPA: "",
     maxGPA: "",
-    majorDeptId: "",
+    majorDeptId: "all",
   });
 
   const { data: departments } = useQuery({
@@ -58,7 +58,7 @@ const Report = () => {
       }
 
       // Apply Major filter
-      if (appliedFilters.majorDeptId) {
+      if (appliedFilters.majorDeptId && appliedFilters.majorDeptId !== "all") {
         query = query.eq("major_dept_id", parseInt(appliedFilters.majorDeptId));
       }
 
@@ -80,14 +80,14 @@ const Report = () => {
       maxAge: "",
       minGPA: "",
       maxGPA: "",
-      majorDeptId: "",
+      majorDeptId: "all",
     });
     setAppliedFilters({
       minAge: "",
       maxAge: "",
       minGPA: "",
       maxGPA: "",
-      majorDeptId: "",
+      majorDeptId: "all",
     });
   };
 
@@ -176,7 +176,7 @@ const Report = () => {
                     <SelectValue placeholder="All Majors" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Majors</SelectItem>
+                    <SelectItem value="all">All Majors</SelectItem>
                     {departments?.map((dept) => (
                       <SelectItem key={dept.dept_id} value={String(dept.dept_id)}>
                         {dept.dept_name}
