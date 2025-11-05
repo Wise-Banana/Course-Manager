@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search } from "lucide-react";
@@ -14,12 +15,26 @@ const Report = () => {
     maxAge: "",
     minGPA: "",
     maxGPA: "",
+    majorDeptId: "",
   });
   const [appliedFilters, setAppliedFilters] = useState({
     minAge: "",
     maxAge: "",
     minGPA: "",
     maxGPA: "",
+    majorDeptId: "",
+  });
+
+  const { data: departments } = useQuery({
+    queryKey: ["departments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("department")
+        .select("*")
+        .order("dept_name");
+      if (error) throw error;
+      return data;
+    },
   });
 
   const { data: students, isLoading } = useQuery({
@@ -42,6 +57,11 @@ const Report = () => {
         query = query.lte("gpa", parseFloat(appliedFilters.maxGPA));
       }
 
+      // Apply Major filter
+      if (appliedFilters.majorDeptId) {
+        query = query.eq("major_dept_id", parseInt(appliedFilters.majorDeptId));
+      }
+
       const { data, error } = await query;
       if (error) throw error;
       return data;
@@ -60,12 +80,14 @@ const Report = () => {
       maxAge: "",
       minGPA: "",
       maxGPA: "",
+      majorDeptId: "",
     });
     setAppliedFilters({
       minAge: "",
       maxAge: "",
       minGPA: "",
       maxGPA: "",
+      majorDeptId: "",
     });
   };
 
@@ -88,12 +110,12 @@ const Report = () => {
         <CardHeader>
           <CardTitle>Filter Criteria</CardTitle>
           <CardDescription>
-            Enter age and GPA ranges to filter student records
+            Enter age, GPA ranges, and major to filter student records
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSearch} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="minAge">Min Age</Label>
                 <Input
@@ -143,6 +165,25 @@ const Report = () => {
                   min="0"
                   max="4"
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="major">Filter by Major</Label>
+                <Select
+                  value={filters.majorDeptId}
+                  onValueChange={(value) => setFilters({ ...filters, majorDeptId: value })}
+                >
+                  <SelectTrigger id="major">
+                    <SelectValue placeholder="All Majors" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All Majors</SelectItem>
+                    {departments?.map((dept) => (
+                      <SelectItem key={dept.dept_id} value={String(dept.dept_id)}>
+                        {dept.dept_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="flex gap-2">

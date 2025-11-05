@@ -152,36 +152,6 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <Card className="bg-gradient-to-r from-primary/10 to-accent/10 border-primary/20">
-        <CardHeader>
-          <CardTitle>System Features</CardTitle>
-          <CardDescription>Comprehensive course management capabilities</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-2 text-sm">
-            <li className="flex items-start gap-2">
-              <span className="text-primary">✓</span>
-              <span>Complete CRUD operations on student records with validation</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">✓</span>
-              <span>Dynamic department dropdowns populated from database</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">✓</span>
-              <span>Advanced filtering by age and GPA ranges using BETWEEN queries</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">✓</span>
-              <span>Real-time updates reflected across all views</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">✓</span>
-              <span>Secure parameterized queries preventing SQL injection</span>
-            </li>
-          </ul>
-        </CardContent>
-      </Card>
     </div>
   );
 };
