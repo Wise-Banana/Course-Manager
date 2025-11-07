@@ -203,7 +203,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      transfer_student_major: {
+        Args: { p_new_major_dept_id: number; p_student_id: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

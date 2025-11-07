@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { Pencil, Trash2, Plus, X, ArrowRightLeft } from "lucide-react";
 import { z } from "zod";
 
 const studentSchema = z.object({
@@ -25,6 +26,9 @@ const Students = () => {
   const queryClient = useQueryClient();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<StudentFormData | null>(null);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [transferStudent, setTransferStudent] = useState<{ id: number; name: string; currentMajor: string } | null>(null);
+  const [newMajorId, setNewMajorId] = useState<string>("");
   const [formData, setFormData] = useState<StudentFormData>({
     fname: "",
     lname: "",
@@ -120,6 +124,28 @@ const Students = () => {
     },
   });
 
+  // PHASE 2: ATOMIC TRANSACTION - Transfer Major Mutation
+  const transferMajorMutation = useMutation({
+    mutationFn: async ({ studentId, newMajorDeptId }: { studentId: number; newMajorDeptId: number }) => {
+      const { data, error } = await supabase.functions.invoke('transfer-major', {
+        body: { studentId, newMajorDeptId }
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["student-report"] });
+      toast.success("Major transferred successfully with full audit trail");
+      setTransferDialogOpen(false);
+      setTransferStudent(null);
+      setNewMajorId("");
+    },
+    onError: (error) => {
+      toast.error("Failed to transfer major: " + error.message);
+    },
+  });
+
   const resetForm = () => {
     setFormData({
       fname: "",
@@ -175,6 +201,26 @@ const Students = () => {
         setErrors(newErrors);
       }
     }
+  };
+
+  const handleTransferClick = (student: any) => {
+    setTransferStudent({
+      id: student.student_id,
+      name: `${student.fname} ${student.lname}`,
+      currentMajor: student.department?.dept_name || "Unknown"
+    });
+    setTransferDialogOpen(true);
+  };
+
+  const handleTransferSubmit = () => {
+    if (!transferStudent || !newMajorId) {
+      toast.error("Please select a new major");
+      return;
+    }
+    transferMajorMutation.mutate({
+      studentId: transferStudent.id,
+      newMajorDeptId: parseInt(newMajorId)
+    });
   };
 
   return (
@@ -327,6 +373,14 @@ const Students = () => {
                         <Button
                           variant="ghost"
                           size="icon"
+                          onClick={() => handleTransferClick(student)}
+                          title="Transfer Major (Transaction Demo)"
+                        >
+                          <ArrowRightLeft className="h-4 w-4 text-primary" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleEdit(student)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -347,6 +401,63 @@ const Students = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* PHASE 2: Transfer Major Dialog - Demonstrates Atomic Transaction */}
+      <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Transfer Student Major</DialogTitle>
+            <DialogDescription>
+              This operation demonstrates an atomic database transaction. The student's major will be updated
+              and logged in a single, all-or-nothing operation.
+            </DialogDescription>
+          </DialogHeader>
+          {transferStudent && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Student</Label>
+                <Input value={transferStudent.name} disabled />
+              </div>
+              <div className="space-y-2">
+                <Label>Current Major</Label>
+                <Input value={transferStudent.currentMajor} disabled />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="new-major">New Major</Label>
+                <Select value={newMajorId} onValueChange={setNewMajorId}>
+                  <SelectTrigger id="new-major">
+                    <SelectValue placeholder="Select new major" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departments?.map((dept) => (
+                      <SelectItem key={dept.dept_id} value={dept.dept_id.toString()}>
+                        {dept.dept_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="rounded-lg bg-muted p-4 text-sm">
+                <p className="font-semibold mb-2">Transaction Details:</p>
+                <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                  <li>Updates student record (Step 1)</li>
+                  <li>Creates audit log entry (Step 2)</li>
+                  <li>Commits both or rolls back on error</li>
+                  <li>Uses READ COMMITTED isolation level</li>
+                </ul>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTransferDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleTransferSubmit} disabled={!newMajorId || transferMajorMutation.isPending}>
+              {transferMajorMutation.isPending ? "Processing..." : "Transfer Major"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
