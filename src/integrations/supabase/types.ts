@@ -171,6 +171,33 @@ export type Database = {
           },
         ]
       }
+      transfer_log: {
+        Row: {
+          log_id: number
+          new_major_dept_id: number
+          notes: string | null
+          old_major_dept_id: number
+          student_id: number
+          transfer_date: string
+        }
+        Insert: {
+          log_id?: number
+          new_major_dept_id: number
+          notes?: string | null
+          old_major_dept_id: number
+          student_id: number
+          transfer_date?: string
+        }
+        Update: {
+          log_id?: number
+          new_major_dept_id?: number
+          notes?: string | null
+          old_major_dept_id?: number
+          student_id?: number
+          transfer_date?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
