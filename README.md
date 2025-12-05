@@ -54,10 +54,3 @@ This project is built with:
 
 Simply open [Lovable](https://lovable.dev/projects/3c854e34-7586-4373-9698-0f496273572f) and click on Share -> Publish.
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
