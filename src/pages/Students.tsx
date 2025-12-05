@@ -12,6 +12,23 @@ import { toast } from "sonner";
 import { Pencil, Trash2, Plus, X, ArrowRightLeft } from "lucide-react";
 import { z } from "zod";
 
+// ============================================
+// SQL INJECTION PREVENTION - LAYER 1: Manual Input Cleansing
+// ============================================
+// This function provides a secondary defense layer by removing
+// potentially dangerous characters (single quotes) from string inputs
+// before they are processed by the Supabase client.
+const sanitizeStringInput = (input: string): string => {
+  // Remove single quotes to prevent SQL injection attempts
+  // This is a manual cleansing layer in addition to parameterized queries
+  return input.replace(/'/g, "");
+};
+
+// ============================================
+// SQL INJECTION PREVENTION - LAYER 2: Zod Schema Validation
+// ============================================
+// Lines 28-34: Zod schema validates data types, lengths, and required fields
+// This ensures only properly structured data reaches the database
 const studentSchema = z.object({
   fname: z.string().min(1, "First name is required").max(50),
   lname: z.string().min(1, "Last name is required").max(50),
@@ -179,12 +196,28 @@ const Students = () => {
     setIsFormOpen(true);
   };
 
+  // ============================================
+  // SQL INJECTION PREVENTION - Validation Flow
+  // ============================================
+  // Step 1: Manual cleansing removes dangerous characters (sanitizeStringInput)
+  // Step 2: Zod schema validates structure and types (studentSchema.parse)
+  // Step 3: Supabase client uses parameterized queries (automatic)
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
     try {
-      const validatedData = studentSchema.parse(formData);
+      // LAYER 1: Manual cleansing - Remove single quotes from string inputs
+      const cleansedData = {
+        ...formData,
+        fname: sanitizeStringInput(formData.fname),  // Manual cleansing on First Name
+        lname: sanitizeStringInput(formData.lname),  // Manual cleansing on Last Name
+      };
+
+      // LAYER 2: Zod validation - Validates types, lengths, and required fields (Lines 28-34)
+      const validatedData = studentSchema.parse(cleansedData);
+      
+      // LAYER 3: Supabase parameterized queries (automatic in mutations)
       if (editingStudent) {
         updateMutation.mutate({ ...validatedData, student_id: editingStudent.student_id });
       } else {
