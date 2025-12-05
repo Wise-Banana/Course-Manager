@@ -1,20 +1,10 @@
-# Welcome to your Lovable project
+# Welcome to the University Course Manager
 
 ## Project info
 
-**URL**: https://lovable.dev/projects/3c854e34-7586-4373-9698-0f496273572f
-
 ## How can I edit this code?
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/3c854e34-7586-4373-9698-0f496273572f) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
+**Use your IDE**
 
 If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
