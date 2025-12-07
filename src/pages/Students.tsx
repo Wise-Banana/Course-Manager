@@ -135,7 +135,7 @@ const Students = () => {
     },
   });
 
-  // PHASE 2: ATOMIC TRANSACTION - Transfer Major Mutation
+  // ATOMIC TRANSACTION - Transfer Major Mutation
   const transferMajorMutation = useMutation({
     mutationFn: async ({ studentId, newMajorDeptId }: { studentId: number; newMajorDeptId: number }) => {
       const { data, error } = await supabase.functions.invoke('transfer-major', {
@@ -429,7 +429,7 @@ const Students = () => {
         </CardContent>
       </Card>
 
-      {/* PHASE 2: Transfer Major Dialog - Demonstrates Atomic Transaction */}
+      {/* Transfer Major Dialog - Demonstrates Atomic Transaction */}
       <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
         <DialogContent>
           <DialogHeader>
