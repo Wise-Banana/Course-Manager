@@ -50,7 +50,5 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/3c854e34-7586-4373-9698-0f496273572f) and click on Share -> Publish.
-
+## Public URL:
+https://unicoursemanager.lovable.app
