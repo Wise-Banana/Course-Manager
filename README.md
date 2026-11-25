@@ -49,6 +49,3 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
-
-## Public URL:
-https://unicoursemanager.lovable.app
